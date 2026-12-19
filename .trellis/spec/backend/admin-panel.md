@@ -18,7 +18,7 @@ delivery. The app uses the existing service-scoped API-key localStorage entry an
 `Authorization: Bearer` API requests.
 
 Navigation uses allowlisted hashes: `#overview`, `#accounts`, `#requests`,
-`#connections`, `#models`, `#settings`. `data-page` controls select `data-view` sections. Preserve
+`#connections`, `#models`, `#checkin`, `#settings`. `data-page` controls select `data-view` sections. Preserve
 operational element IDs or update their renderer, listener and verification
 together. `/admin/api/overview` and `/admin/api/requests` keep their existing
 response schema, filters and exclusive sequence cursor.
@@ -99,6 +99,14 @@ labeled as credential time, not generation tokens.
   actual upstream read progress and recent optional traces. Missing legacy
   traces stay unknown; accepted SSE data is not labeled as a generated token.
   HTTP response-header wait is not presented as exact TCP-connect duration.
+- Checkin reads delivery through `POST /admin/api/checkin/campaigns`
+  `{uid,channel}` and claims one campaign through `POST /admin/api/checkin/claim`
+  `{uid,campaign_id,channel}`. Campaign identifiers are upstream-assigned and
+  must never be hard-coded or filtered by a local allowlist; render the returned
+  entries (id, title, status, claimability, amounts, window, optional raw entry)
+  and disable claiming unless the entry is `ELIGIBLE` and `claimable`. The list
+  request is read-only; only an explicit row action claims, and a failed list must
+  produce a visible error instead of an empty success.
 - Each operational view has one cancellable GET and at most one future poll,
   scheduled about two seconds after completion. Connections polls only while
   authenticated, visible and active; Models also requires a running pull job.

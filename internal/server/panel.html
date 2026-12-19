@@ -125,9 +125,11 @@ svg{display:block}
 .table td{padding:19px 14px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .table tr:last-child td{border-bottom:0}.table tbody tr:hover{background:color-mix(in srgb,var(--blue-soft) 45%,var(--surface))}
 .table td strong{font-size:13px;font-weight:550}.table td .secondary{display:block;color:var(--muted);font-size:11px;margin-top:5px;overflow-wrap:anywhere}
-#acctTable{min-width:930px}
-#acctTable th:nth-child(1){width:18%}#acctTable th:nth-child(2){width:18%}#acctTable th:nth-child(3){width:15%}#acctTable th:nth-child(4){width:27%}#acctTable th:nth-child(5){width:22%}
+#acctTable{min-width:1020px}
+#acctTable th:nth-child(1){width:17%}#acctTable th:nth-child(2){width:11%}#acctTable th:nth-child(3){width:20%}#acctTable th:nth-child(4){width:16%}#acctTable th:nth-child(5){width:22%}#acctTable th:nth-child(6){width:14%}
 .row-actions{display:flex;gap:5px;flex-wrap:wrap}
+#chkTable{min-width:900px}
+#chkTable th:nth-child(1){width:18%}#chkTable th:nth-child(2){width:16%}#chkTable th:nth-child(3){width:22%}#chkTable th:nth-child(4){width:26%}#chkTable th:nth-child(5){width:18%}
 .empty{padding:46px 18px!important;text-align:center;color:var(--muted);font-size:12px}
 .empty>.icon{width:24px;height:24px;margin:0 auto 12px;color:var(--muted)}
 .empty strong{display:block;color:var(--text);font-weight:500;margin-bottom:5px}
@@ -295,6 +297,7 @@ svg{display:block}
           <a class="nav-item" href="#requests" data-page="requests" title="请求审计"><svg class="icon" aria-hidden="true"><use href="#i-requests"/></svg><span class="nav-text">请求审计</span></a>
           <a class="nav-item" href="#connections" data-page="connections" title="连接日志"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-text">连接日志</span></a>
           <a class="nav-item" href="#models" data-page="models" title="模型目录"><svg class="icon" aria-hidden="true"><use href="#i-models"/></svg><span class="nav-text">模型目录</span><span class="nav-count" id="navModelCount">—</span></a>
+          <a class="nav-item" href="#checkin" data-page="checkin" title="签到配置"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="nav-text">签到配置</span></a>
         </div>
         <div class="nav-group"><div class="nav-label">系统</div><a class="nav-item" href="#settings" data-page="settings" title="运行配置"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-text">运行配置</span></a></div>
       </nav>
@@ -326,7 +329,7 @@ svg{display:block}
         <section data-view="accounts" aria-label="账号管理" hidden>
           <div class="toolbar"><div class="toolbar-group"><div class="search-field"><label class="sr-only" for="acctSearch">搜索账号名称或 UID</label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" type="search" id="acctSearch" placeholder="搜索账号名称或 UID"/></div><label class="sr-only" for="acctStatus">账号状态</label><select id="acctStatus"><option value="">全部状态</option><option value="ready">可调度</option><option value="cooling">冷却中</option><option value="disabled">已禁用</option></select></div></div>
           <div class="toolbar-group operations" aria-label="账号批量操作"><button class="btn" id="btnCredits" type="button">校验账号</button><button class="btn" id="btnCheckin" type="button">全员签到</button><button class="btn" id="btnKeepalive" type="button">保活 Token</button><button class="btn" id="btnReload" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>重载 auths</button></div>
-          <div class="card table-card"><div class="card-h"><h2>账号列表</h2><span class="muted small" id="updatedAt">正在加载…</span></div><div class="table-scroll"><table class="table" id="acctTable"><caption class="sr-only">账号身份、活动状态、并发、当前状态、历史失败及操作</caption><thead><tr><th scope="col">账号</th><th scope="col">签到 / 新手福利</th><th scope="col">当前状态 / 并发</th><th scope="col">原因 / 失败历史</th><th scope="col">操作</th></tr></thead><tbody id="acctBody"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody></table></div><div class="table-foot"><span id="acctMeta">正在读取账号…</span><span>历史失败不代表当前不可调度</span></div></div>
+          <div class="card table-card"><div class="card-h"><h2>账号列表</h2><span class="muted small" id="updatedAt">正在加载…</span></div><div class="table-scroll"><table class="table" id="acctTable"><caption class="sr-only">账号身份、积分、活动状态、并发、当前状态、历史失败及操作</caption><thead><tr><th scope="col">账号</th><th scope="col">积分</th><th scope="col">签到 / 新手福利</th><th scope="col">当前状态 / 并发</th><th scope="col">原因 / 失败历史</th><th scope="col">操作</th></tr></thead><tbody id="acctBody"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody></table></div><div class="table-foot"><span id="acctMeta">正在读取账号…</span><span>历史失败不代表当前不可调度</span></div></div>
         </section>
         <section data-view="requests" aria-label="请求审计" hidden>
           <form class="request-filters" id="reqFilters"><div class="filter-field outcome-field"><label for="reqOutcome">执行结果</label><select id="reqOutcome"></select></div><div class="filter-field"><label for="reqModel">模型</label><input id="reqModel" class="input mono" placeholder="模型标识"/></div><div class="filter-field"><label for="reqAccount">账号</label><input id="reqAccount" class="input mono" placeholder="账号标识"/></div><div class="filter-field status-field"><label for="reqStatus">HTTP 状态</label><input id="reqStatus" class="input" type="number" min="100" max="599" placeholder="全部"/></div><button class="btn" id="btnReqApply" type="submit">筛选</button><button class="btn ghost" id="btnReqReset" type="button">重置</button></form>
@@ -351,6 +354,14 @@ svg{display:block}
           <div class="model-grid" id="modelChips"><div class="empty">正在读取模型目录…</div></div>
           <div class="card table-card"><div class="card-h"><div><h2>账号与模型来源</h2><p>查看来源结果、保留的旧目录与领取策略。</p></div></div><div class="table-scroll"><table class="table model-source-table"><caption class="sr-only">各账号模型来源的拉取结果与更新时间</caption><thead><tr><th scope="col">账号 / 调度状态</th><th scope="col">来源 / 结果</th><th scope="col">上次尝试 / 成功 / 领取</th></tr></thead><tbody id="modelSourceDetails"><tr><td colspan="3" class="empty">尚未读取来源状态。</td></tr></tbody></table></div></div>
           <div class="card table-card"><div class="card-h"><div><h2>模型缓存排除</h2><p>成功拉取有效来源后，仅重置对应的旧排除；下一次真实调用仍可能被上游拒绝。</p></div><span class="small muted" id="modelExclusionCount">—</span></div><div class="table-scroll"><table class="table exclusion-table"><caption class="sr-only">按账号及模型记录的缓存排除原因与有效期</caption><thead><tr><th scope="col">账号</th><th scope="col">模型</th><th scope="col">原因</th><th scope="col">记录 / 过期时间</th></tr></thead><tbody id="modelExclusionBody"><tr><td colspan="4" class="empty">尚未读取缓存排除。</td></tr></tbody></table></div></div>
+        </section>
+        <section data-view="checkin" aria-label="签到配置" hidden>
+          <div class="toolbar"><div class="toolbar-group"><div class="filter-field"><label for="chkAccount">账号</label><select id="chkAccount"></select></div><div class="filter-field"><label for="chkChannel">渠道</label><select id="chkChannel"><option value="PORTAL">PORTAL（当前客户端）</option><option value="IDE">IDE（旧插件）</option></select></div><button class="btn" id="btnChkLoad" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>读取活动列表</button></div><span class="small muted" id="chkMeta">尚未读取</span></div>
+          <p class="model-status" id="chkStatus" role="status" aria-live="polite">选择账号与渠道后读取上游活动投放清单。</p>
+          <div id="chkError" class="notice error" role="alert" hidden></div>
+          <div id="chkResult" class="notice" role="status" hidden></div>
+          <div class="card table-card"><div class="card-h"><div><h2>活动投放清单</h2><p id="chkScope">只读读取 GET /v1/ops/delivery，活动编号由上游分配。</p></div><span class="badge neutral" id="chkCount">—</span></div><div class="table-scroll"><table class="table" id="chkTable"><caption class="sr-only">上游返回的活动条目：编号、标题、状态、可领取、额度与时间窗</caption><thead><tr><th scope="col">活动</th><th scope="col">状态</th><th scope="col">单位 / 额度</th><th scope="col">时间窗</th><th scope="col">操作</th></tr></thead><tbody id="chkBody"><tr><td colspan="5" class="empty">尚未读取活动列表。</td></tr></tbody></table></div><div class="table-foot"><span>领取会依次执行 claim 与 confirm，并记入该账号的签到状态。</span></div></div>
+          <div class="notice">上游改版后活动编号与渠道会变化；此页展示真实清单，可核对后手动领取，不依赖任何硬编码活动编号。</div>
         </section>
         <section data-view="settings" aria-label="运行配置" hidden>
           <div class="notice">以下为服务当前生效的配置快照。修改配置后，请按服务的配置方式重新加载或重启。</div>
@@ -386,6 +397,7 @@ const viewInfo = {
   requests:["请求审计","在有界近期窗口中调查请求结果与耗时。"],
   connections:["连接日志","查看正在等待的阶段、上游进展与结束后的阶段记录。"],
   models:["模型目录","重新拉取上游目录，查看来源结果与账号模型排除。"],
+  checkin:["签到配置","读取上游活动投放清单，核对活动编号与状态并手动领取。"],
   settings:["运行配置","查看当前生效的限制、自动任务与构建信息。"]
 };
 let activePage = "overview", overviewData = null, authEpoch = 0, overviewVersion = 0, authController = null;
@@ -404,6 +416,13 @@ function escapeAttr(value){ return escapeHtml(value).replace(/`/g, "&#96;"); }
 function icon(name){ return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
 function numberValue(value){ return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null; }
 function numberText(value){ return numberValue(value) ?? "未知"; }
+// creditsText 只渲染真实测量值；null/缺失是未知，不是零。
+function creditsText(value){
+  const number = numberValue(value);
+  if (number === null) return "未知";
+  if (number < 0) return "无限";
+  return new Intl.NumberFormat("zh-CN",{maximumFractionDigits:6}).format(number);
+}
 function fmtTime(value){
   if (!value || String(value).startsWith("0001-")) return "未知";
   const date = new Date(value);
@@ -488,6 +507,7 @@ function routePage(moveFocus=false){
   if (changed) $("pageContent").scrollTop = 0;
   if (moveFocus && !$("appView").classList.contains("hidden")) $("pageTitle").focus({preventScroll:true});
   if (page === "requests" && overviewData && !reqState.loaded && !reqState.loading) loadRequests(true).catch(() => {});
+  if (page === "checkin"){ renderCheckinAccounts(); renderCheckin(); }
   syncViewPolling();
 }
 document.addEventListener("click",event => {
@@ -546,13 +566,14 @@ function renderAccounts(){
   const accounts = all.filter(account => (!status || accountState(account) === status) && (!search || [account.nickname,account.user_name,account.name,account.uid].some(value => String(value || "").toLowerCase().includes(search))));
   $("acctMeta").textContent = `显示 ${accounts.length} / ${all.length} 个账号`;
   if (!accounts.length){
-    $("acctBody").innerHTML = `<tr><td colspan="5" class="empty">${icon("users")}<strong>${all.length ? "没有匹配的账号" : "账号池暂无账号"}</strong>${all.length ? "调整搜索或状态筛选后重试。" : "点击「授权登录」添加账号，也可在服务端运行 ./login.sh。"}</td></tr>`;
+    $("acctBody").innerHTML = `<tr><td colspan="6" class="empty">${icon("users")}<strong>${all.length ? "没有匹配的账号" : "账号池暂无账号"}</strong>${all.length ? "调整搜索或状态筛选后重试。" : "点击「授权登录」添加账号，也可在服务端运行 ./login.sh。"}</td></tr>`;
     return;
   }
   $("acctBody").innerHTML = accounts.map(account => {
     const pending = pendingAccounts.has(account.uid) ? " disabled" : "";
     return `<tr>
     <td><strong>${escapeHtml(account.nickname || account.user_name || account.name || "未命名")}</strong><span class="secondary mono" title="${escapeAttr(account.uid)}">${escapeHtml(shortUID(account.uid))}</span>${account.name && account.name !== account.uid ? `<span class="secondary mono">${escapeHtml(account.name)}</span>` : ""}${account.token_remaining ? `<span class="secondary">凭证剩余 ${escapeHtml(account.token_remaining)}</span>` : ""}</td>
+    <td><span class="mono">${escapeHtml(creditsText(account.credits))}</span></td>
     <td><span>${escapeHtml(account.checkin?.message || "尚未查询")}</span><span class="secondary">${account.checkin ? escapeHtml(fmtTime(account.checkin.checked_at)) : ""}</span></td>
     <td>${statusBadge(account)}<span class="secondary mono">并发 ${numberText(account.active_concurrent)} / ${numberText(account.max_concurrent)}</span></td>
     <td><span>${escapeHtml(currentReason(account))}</span>${account.cooling ? `<span class="secondary">冷却至 ${escapeHtml(fmtTime(account.until))}</span>` : ""}<span class="secondary">${escapeHtml(failureHistory(account))}</span>${account.last_success_at ? `<span class="secondary">上次成功 ${escapeHtml(fmtTime(account.last_success_at))}</span>` : ""}</td>
@@ -560,6 +581,117 @@ function renderAccounts(){
   </tr>`;
   }).join("");
 }
+const chkState = {uid:"", channel:"PORTAL", campaigns:null, busy:false, controller:null, epoch:0, claiming:new Set(), rawOpen:new Set(), loaded:{uid:"",channel:""}};
+function chkAccount(){ return (overviewData?.accounts || []).find(account => account.uid === chkState.uid) || null; }
+function renderCheckinAccounts(){
+  const accounts = overviewData?.accounts || [];
+  const select = $("chkAccount");
+  if (!accounts.length){
+    select.innerHTML = '<option value="">账号池暂无账号</option>';
+    chkState.uid = "";
+    return;
+  }
+  if (!chkState.uid || !accounts.some(account => account.uid === chkState.uid)) chkState.uid = accounts[0].uid;
+  select.innerHTML = accounts.map(account => `<option value="${escapeAttr(account.uid)}"${account.uid === chkState.uid ? " selected" : ""}>${escapeHtml(account.nickname || account.user_name || account.name || account.uid)}</option>`).join("");
+  select.value = chkState.uid;
+}
+function renderCheckin(){
+  const campaigns = chkState.campaigns;
+  $("btnChkLoad").disabled = chkState.busy || !chkState.uid;
+  $("chkAccount").disabled = chkState.busy;
+  $("chkChannel").disabled = chkState.busy;
+  if (!campaigns){
+    $("chkCount").textContent = "—";
+    $("chkBody").innerHTML = `<tr><td colspan="5" class="empty">${icon("check")}<strong>${chkState.uid ? "尚未读取活动列表" : "账号池暂无账号"}</strong>${chkState.uid ? "点击「读取活动列表」获取上游真实清单。" : "添加账号后可在此读取活动清单。"}</td></tr>`;
+    return;
+  }
+  $("chkCount").textContent = `${campaigns.length} 个活动`;
+  if (!campaigns.length){
+    $("chkBody").innerHTML = `<tr><td colspan="5" class="empty">${icon("check")}<strong>该渠道没有活动条目</strong>上游未向此渠道投放任何活动，可切换渠道后重试。</td></tr>`;
+    return;
+  }
+  $("chkBody").innerHTML = campaigns.map(campaign => {
+    const status = String(campaign.status || "未知"), claimable = campaign.claimable === true;
+    const pending = chkState.claiming.has(campaign.campaign_id) ? " disabled" : "";
+    const canClaim = claimable && status.toUpperCase() === "ELIGIBLE" && !chkState.busy;
+    const badge = status.toUpperCase() === "ELIGIBLE" ? "warn" : status.toUpperCase() === "CONFIRMED" || status.toUpperCase() === "CONSUMED" ? "ok" : "neutral";
+    const unit = campaign.benefit_unit ? escapeHtml(campaign.benefit_unit) : "未知单位";
+    const closed = campaign.end_time ? ` · 至 ${fmtTime(campaign.end_time)}` : "";
+    return `<tr>
+      <td><strong class="mono">#${escapeHtml(String(campaign.campaign_id))}</strong><span class="secondary">${escapeHtml(campaign.title || "未命名活动")}</span></td>
+      <td><span class="badge ${badge}"><span class="dot"></span>${escapeHtml(status || "未知")}</span><span class="secondary">${claimable ? "可领取" : "不可领取"}</span></td>
+      <td><span class="mono">${unit}</span><span class="secondary">额度 ${escapeHtml(creditsText(campaign.benefit_amount))} · 待确认 ${escapeHtml(creditsText(campaign.pending_amount))}</span></td>
+      <td><span class="secondary">${escapeHtml(campaign.start_time ? fmtTime(campaign.start_time) : "未标注开始")}</span><span class="secondary">${escapeHtml(closed ? closed.replace(/^ · /,"") : "未标注结束")}</span></td>
+      <td><div class="row-actions"><button class="btn small-btn" type="button" data-chk-claim="${escapeAttr(String(campaign.campaign_id))}"${canClaim && !pending ? "" : " disabled"}>${pending ? "领取中…" : "领取"}</button>${campaign.raw ? `<button class="btn small-btn ghost" type="button" data-chk-raw="${escapeAttr(String(campaign.campaign_id))}" aria-expanded="${chkState.rawOpen.has(campaign.campaign_id)}">原始</button>` : ""}</div>${chkState.rawOpen.has(campaign.campaign_id) && campaign.raw ? `<pre class="mono secondary" style="white-space:pre-wrap;margin:8px 0 0">${escapeHtml(JSON.stringify(campaign.raw))}</pre>` : ""}</td>
+    </tr>`;
+  }).join("");
+}
+async function loadCheckinCampaigns(){
+  if (!viewVisible("checkin") || chkState.busy || !chkState.uid) return;
+  const epoch = authEpoch, uid = chkState.uid, channel = chkState.channel;
+  if (chkState.controller) chkState.controller.abort();
+  const controller = new AbortController();
+  chkState.controller = controller; chkState.busy = true; chkState.epoch++;
+  const version = chkState.epoch;
+  $("chkError").hidden = true;
+  $("chkStatus").textContent = `正在读取渠道 ${channel} 的活动列表…`;
+  renderCheckin();
+  try {
+    const data = await api("/admin/api/checkin/campaigns",{method:"POST",body:JSON.stringify({uid,channel}),signal:controller.signal});
+    if (epoch !== authEpoch || version !== chkState.epoch || !viewVisible("checkin")) return;
+    if (!Array.isArray(data?.campaigns)) throw new Error("服务未返回活动列表");
+    chkState.campaigns = data.campaigns;
+    chkState.loaded = {uid,channel};
+    $("chkScope").textContent = `账号 ${chkAccount()?.nickname || uid} · 渠道 ${data.channel || channel}`;
+    $("chkMeta").textContent = `已读取 ${data.campaigns.length} 个活动`;
+    $("chkStatus").textContent = data.message || `渠道 ${channel} 返回 ${data.campaigns.length} 个活动`;
+    if (data.ok !== true && data.message) { $("chkError").textContent = "读取活动列表失败：" + data.message; $("chkError").hidden = false; }
+  } catch(error){
+    if (epoch !== authEpoch || version !== chkState.epoch || error.name === "AbortError") return;
+    $("chkError").textContent = "读取活动列表失败：" + error.message;
+    $("chkError").hidden = false;
+    $("chkStatus").textContent = "活动列表读取失败，可切换渠道后重试。";
+  } finally {
+    if (epoch === authEpoch && version === chkState.epoch){
+      chkState.controller = null; chkState.busy = false; renderCheckin();
+    }
+  }
+}
+async function claimCheckinCampaign(campaignID){
+  if (!viewVisible("checkin") || chkState.busy || !chkState.uid || chkState.claiming.has(campaignID)) return;
+  const epoch = authEpoch, uid = chkState.uid, channel = chkState.channel;
+  chkState.claiming.add(campaignID); renderCheckin();
+  $("chkResult").hidden = true;
+  try {
+    const data = await api("/admin/api/checkin/claim",{method:"POST",body:JSON.stringify({uid,channel,campaign_id:campaignID})});
+    if (epoch !== authEpoch || !viewVisible("checkin")) return;
+    $("chkResult").textContent = `活动 #${campaignID}：` + (data?.message || (data?.ok ? "已提交" : "领取失败"));
+    $("chkResult").hidden = false;
+    toast(data?.ok ? "领取请求已处理" : "领取失败，见下方结果", data?.ok !== false);
+  } catch(error){
+    if (epoch !== authEpoch) return;
+    $("chkResult").textContent = `活动 #${campaignID} 领取失败：` + error.message;
+    $("chkResult").hidden = false; toast(error.message,false);
+  } finally {
+    if (epoch === authEpoch){
+      chkState.claiming.delete(campaignID);
+      if (viewVisible("checkin")) { renderCheckin(); loadCheckinCampaigns().catch(() => {}); } else renderCheckin();
+    }
+  }
+}
+$("chkAccount").onchange = () => { chkState.uid = $("chkAccount").value; chkState.campaigns = null; $("chkMeta").textContent = "尚未读取"; renderCheckin(); };
+$("chkChannel").onchange = () => { chkState.channel = $("chkChannel").value; chkState.campaigns = null; $("chkMeta").textContent = "尚未读取"; renderCheckin(); };
+$("btnChkLoad").onclick = () => loadCheckinCampaigns().catch(() => {});
+$("chkBody").addEventListener("click", event => {
+  const claim = event.target.closest("[data-chk-claim]");
+  if (claim){ claimCheckinCampaign(Number(claim.dataset.chkClaim)); return; }
+  const raw = event.target.closest("[data-chk-raw]");
+  if (raw){
+    const id = Number(raw.dataset.chkRaw);
+    if (chkState.rawOpen.has(id)) chkState.rawOpen.delete(id); else chkState.rawOpen.add(id);
+    renderCheckin();
+  }
+});
 function renderModels(){
   const data = catalogState.data, all = data?.models || [], query = $("modelSearch").value.trim().toLowerCase();
   const models = all.filter(model => String(model.id ?? "").toLowerCase().includes(query));
@@ -866,6 +998,8 @@ function render(data){
   const hours = values => !Array.isArray(values) ? "未知" : values.length ? values.map(value => String(value).padStart(2,"0") + ":00").join(" / ") : "未配置";
   $("schedChips").innerHTML = detailRows([["自动任务",yesNo(watch.enabled)],["自动签到 / 新手领取",claimKnown ? yesNo(autoClaim) : "未知"],["检查间隔",minutes(watch.poll_minutes)],["Token 提前刷新",minutes(watch.refresh_skew_minutes)],["保活间隔",minutes(watch.keepalive_interval)],["定时签到",hours(schedule.checkin_hours)],["定时保活",hours(schedule.keepalive_hours)]]);
   renderAccounts();
+  renderCheckinAccounts();
+  if (viewVisible("checkin")) renderCheckin();
   renderModels();
 }
 $("acctSearch").addEventListener("input",renderAccounts);

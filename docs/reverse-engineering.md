@@ -109,21 +109,29 @@ Body：
   `{"text":"[DONE]","error_code":"ChatAgent.00001001","error_msg":"..."}`
 - `output` 数组：终态 `[{type:"output_text",text}]`
 
-## 6. 活动积分与每日签到（2026-10-10 更新）
+## 6. 活动积分与每日签到（2026-10-30 更新）
 
 早期的「无每日签到」结论已不适用。积分活动和第 7 节的模型 Token 福利是独立账本。
 活动接口位于 `https://snap-access.cn-north-4.myhuaweicloud.com` 根路径，
 **不带 `/snap-manager`**；使用 AK/SK 签名、`X-Security-Token`、`Agent-Type: PromptCenter`。
 
-- `GET /v1/ops/delivery?channel=IDE`：`{code:0,data:{items:[...]}}`。按活动 ID
-  选择每日签到（1）和新用户（4），不自动参与学生认证、邀请等其他活动。
-- `POST /v1/ops/claim`：`{campaignId,channel:"IDE",idempotentKey:"claim_<ID>_<毫秒时间戳>"}`。
-- `POST /v1/ops/confirm`：`{campaignId}`。
+- `GET /v1/ops/delivery?channel=PORTAL`：`{code:0,data:{items:[...]}}`。
+  **活动 ID 由上游按活动实例递增发号，不能硬编码**：每日签到实测曾是 `1`，
+  2026-10 已变成 `34`。列表字段名也换过（`items`/`list`/`records`），解析需容错。
+  渠道同理：官方客户端当前用 `PORTAL`，旧 IDE 插件用 `IDE`；`PORTAL` 为空才回退 `IDE`。
+- `POST /v1/ops/claim`：`{campaignId:34,channel:"PORTAL",idempotentKey:"bc11907fd76d0887242fc11a6d556e9d"}`。
+  `idempotentKey` 是 32 位小写随机十六进制，不是时间戳拼接。
+- `POST /v1/ops/confirm`：`{campaignId,channel}`。
 - `ELIGIBLE` 且 `claimable=true` 才领取；`CLAIMED` 只补确认；
   `CONFIRMED` / `CONSUMED` 已完成。HTTP 200 仍必须检查业务 `code=0`。
+- 自动签到按属性识别目标：单位为 `CREDIT`，标题命中签到/新用户关键词优先；
+  没有命中但只剩一个可领取活动时按每日签到处理，多个则保持保守不领。
+  未知状态必须报出来，不能静默当成「无事可做」。
 - 活动起止时间取 `extra.startTime/endTime`；金额取 `pendingTotalAmount/benefitAmount`。
   delivery 还含活动跳转票据，日志/面板只使用脱敏字段，不保存或显示这些票据。
 - 调度器和手动签到按账号串行执行；失败不影响推理账号健康，下一轮继续查询。
+- 控制台「签到配置」页直接展示 delivery 原始清单（活动号、状态、可领取、额度、时间窗、
+  原始 JSON），可对指定活动手动领取，不依赖任何硬编码活动编号。
 
 官方说明：[每日签到得积分](https://support.huaweicloud.com/offers-codeartsagent/codeartsagent_offers_0004.html)、
 [个人订阅及新用户积分](https://support.huaweicloud.com/price-codeartsagent/codeartsagent_billing_0029.html)。

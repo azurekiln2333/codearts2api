@@ -47,6 +47,10 @@ Only publish a result while the account and credential generation still match.
 The overview returns `quota` with state, coverage, nullable totals, freshness and
 refresh status; the panel clearly labels partial results, refresh throttling and
 excludes benefits.
+The accounts table shows each account's cached credit remaining from
+`Pool.List()` (`credits`), which is `null` unless a current successful measurement
+exists for that account and credential generation. A null cell is rendered as
+unknown, never as zero, and no quota request may be issued just to render it.
 `GET /v1/quota` returns the raw cache in credits without account identities.
 An upstream total of `-1` denotes an unlimited package. A complete snapshot with
 any unlimited package sets `unlimited=true`, leaves aggregate total/remaining
