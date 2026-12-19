@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -12,6 +13,7 @@ import (
 
 	"codearts2api/internal/audit"
 	"codearts2api/internal/auth"
+	"codearts2api/internal/upstream"
 )
 
 // adminOverview reads cached runtime diagnostics only; it never starts model
@@ -188,6 +190,19 @@ func readUIDBody(r *http.Request) (uidBody, error) {
 	return b, nil
 }
 
+// readJSONBody 把请求体解码到任意目标；空体视为零值。
+func readJSONBody(r *http.Request, target any) error {
+	defer r.Body.Close()
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	if err != nil {
+		return err
+	}
+	if len(strings.TrimSpace(string(raw))) == 0 {
+		return nil
+	}
+	return json.Unmarshal(raw, target)
+}
+
 type actionResult struct {
 	UID     string  `json:"uid"`
 	OK      bool    `json:"ok"`
@@ -261,6 +276,109 @@ func (h *Handler) adminCheckin(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok": allOK(results), "message": summaryMsg("签到/新手领取", results), "results": results,
+	})
+}
+
+// creditCampaignView 是签到配置页展示的活动条目；raw 保留上游原始条目便于排障。
+type creditCampaignView struct {
+	CampaignID    int             `json:"campaign_id"`
+	Title         string          `json:"title"`
+	Status        string          `json:"status"`
+	Claimable     bool            `json:"claimable"`
+	BenefitUnit   string          `json:"benefit_unit,omitempty"`
+	BenefitAmount float64         `json:"benefit_amount,omitempty"`
+	PendingAmount float64         `json:"pending_amount,omitempty"`
+	StartTime     string          `json:"start_time,omitempty"`
+	EndTime       string          `json:"end_time,omitempty"`
+	Raw           json.RawMessage `json:"raw,omitempty"`
+}
+
+// adminCheckinCampaigns 只读列出某账号在指定渠道下的活动投放清单。
+// 不改动账号健康、签到状态或积分，供控制台核对上游活动编号与状态。
+func (h *Handler) adminCheckinCampaigns(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		uidBody
+		Channel string `json:"channel"`
+	}
+	if err := readJSONBody(r, &body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "bad json: " + err.Error()})
+		return
+	}
+	uid := body.UID
+	if uid == "" {
+		uid = body.Account
+	}
+	if uid == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "uid 必填：此页按单个账号读取活动列表"})
+		return
+	}
+	if h.cfg.Pool.Get(uid) == nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "message": "account not found"})
+		return
+	}
+	channel := upstream.NormalizeCreditChannel(body.Channel)
+	ctx, cancel := context.WithTimeout(r.Context(), time.Minute)
+	campaigns, err := h.cfg.Pool.CreditCampaigns(ctx, uid, channel)
+	cancel()
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "uid": uid, "channel": channel, "message": err.Error(), "campaigns": []creditCampaignView{}})
+		return
+	}
+	views := make([]creditCampaignView, 0, len(campaigns))
+	for _, campaign := range campaigns {
+		views = append(views, creditCampaignView{
+			CampaignID:    campaign.ID,
+			Title:         campaign.Title,
+			Status:        campaign.Status,
+			Claimable:     campaign.Claimable,
+			BenefitUnit:   campaign.BenefitUnit,
+			BenefitAmount: campaign.BenefitAmount,
+			PendingAmount: campaign.PendingTotalAmount,
+			StartTime:     campaign.Extra.StartTime,
+			EndTime:       campaign.Extra.EndTime,
+			Raw:           campaign.Raw,
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok": true, "uid": uid, "channel": channel, "campaigns": views,
+		"message": fmt.Sprintf("渠道 %s 返回 %d 个活动", channel, len(views)),
+	})
+}
+
+// adminCheckinClaim 手动领取指定活动；渠道与活动编号都来自活动列表本身。
+func (h *Handler) adminCheckinClaim(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		uidBody
+		Channel    string `json:"channel"`
+		CampaignID int    `json:"campaign_id"`
+	}
+	if err := readJSONBody(r, &body); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "bad json: " + err.Error()})
+		return
+	}
+	uid := body.UID
+	if uid == "" {
+		uid = body.Account
+	}
+	if uid == "" || body.CampaignID <= 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "message": "uid 与 campaign_id 必填"})
+		return
+	}
+	if h.cfg.Pool.Get(uid) == nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "message": "account not found"})
+		return
+	}
+	channel := upstream.NormalizeCreditChannel(body.Channel)
+	ctx, cancel := context.WithTimeout(r.Context(), time.Minute)
+	result, err := h.cfg.Pool.ClaimCampaign(ctx, uid, body.CampaignID, channel)
+	cancel()
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "uid": uid, "channel": channel, "campaign_id": body.CampaignID, "message": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok": result.OK, "uid": uid, "channel": channel, "campaign_id": body.CampaignID,
+		"credits": result.Credits, "message": result.Message,
 	})
 }
 

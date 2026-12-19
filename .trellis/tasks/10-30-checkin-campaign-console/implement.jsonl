@@ -1,0 +1,2 @@
+{"file": ".trellis/spec/backend/admin-panel.md", "reason": "面板新增视图与只读 API 契约"}
+{"file": ".trellis/spec/backend/account-credit-quota.md", "reason": "积分/活动读取不得混淆额度与签到"}
